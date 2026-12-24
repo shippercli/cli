@@ -213,7 +213,12 @@ final class ConfigLoader
         $deployScript = $data['deploy_script'] ?? '';
         $phpVersionRaw = $data['php_version'] ?? null;
         $nginxConfigRaw = $data['nginx_config'] ?? null;
-        $phpVersion = \is_string($phpVersionRaw) ? $phpVersionRaw : '';
+        $phpVersion = match (true) {
+            \is_string($phpVersionRaw), \is_int($phpVersionRaw) => (string) $phpVersionRaw,
+            // Casting would turn an unquoted 8.0 into "8".
+            \is_float($phpVersionRaw) => \var_export($phpVersionRaw, true),
+            default => '',
+        };
         $nginxConfig = \is_string($nginxConfigRaw) ? $nginxConfigRaw : '';
         $declaredSections = [];
         foreach (['databases', 'queues', 'cron', 'daemons'] as $section) {
@@ -290,8 +295,8 @@ final class ConfigLoader
         $variables = [];
 
         foreach ($data['variables'] as $key => $value) {
-            if (\is_string($key) && (\is_string($value) || \is_numeric($value))) {
-                $variables[$key] = (string) $value;
+            if (\is_string($key) && \is_scalar($value)) {
+                $variables[$key] = \is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
             }
         }
 

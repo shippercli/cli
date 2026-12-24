@@ -765,6 +765,19 @@ function loadedBooleanField(ProjectConfig $project, string $field): bool
     }
 })->with(\booleanTypeFields());
 
+\test('unquoted environment booleans keep the word written in the file', function (): void {
+    $variables = "environment: {variables: {APP_DEBUG: false, FEATURE_X: true, PORT: 8080, QUOTED: \"false\"}}\n";
+    $project = \loadBooleanTypeFixture("    {$variables}    profiles:\n      production:\n        {$variables}");
+    $expected = ['APP_DEBUG' => 'false', 'FEATURE_X' => 'true', 'PORT' => '8080', 'QUOTED' => 'false'];
+
+    \expect($project->environment()->variables())->toBe($expected)
+        ->and($project->getProfile('production')?->environment()->variables())->toBe($expected);
+});
+
+\test('php version is preserved when it is written without quotes', function (string $value, string $expected): void {
+    \expect(\loadBooleanTypeFixture("    php_version: {$value}\n")->phpVersion())->toBe($expected);
+})->with([['8.3', '8.3'], ['8.0', '8.0'], ['8', '8'], ['"8.4"', '8.4'], ['', '']]);
+
 \test('provider profile options retain their original types for provider validation', function (): void {
     $project = \loadBooleanTypeFixture("    profiles:\n      production:\n        cpanel:\n          clean: \"false\"\n");
     \expect($project->getProfile('production')?->get('cpanel'))->toBe(['clean' => 'false']);
