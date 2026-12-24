@@ -44,7 +44,7 @@ Welcome to the Shipper documentation! This comprehensive guide covers everything
 
 #### Advanced Topics
 
-- [Use Shipper as a GitHub Action](./GITHUB_ACTIONS.md#using-shipper-github-action) - Reusable action integration
+- [Use Shipper as a GitHub Action](./GITHUB_ACTIONS.md#reusable-shipper-action) - Reusable action integration
 - [Understanding the build system](./BUILD_SYSTEM.md) - Binary building and releases
 - [Code quality standards](./STRICT_STANDARDS.md) - Type safety and best practices
 
@@ -104,19 +104,12 @@ Welcome to the Shipper documentation! This comprehensive guide covers everything
 ### GitHub Actions
 
 **[GITHUB_ACTIONS.md](./GITHUB_ACTIONS.md)** - CI/CD automation guide
+- Using Shipper as a GitHub Action
+- Action inputs
 - Production deployments
-- Staging deployments
 - Preview deployments
 - Cleanup workflows
-- Workflow patterns
-- Notifications
-- Security best practices
-- Using Shipper as a GitHub Action
-- Action inputs and outputs
-- Usage examples
-- Version management
-- Migration guide
-- Troubleshooting
+- Failure modes
 
 ### Provider Operations
 
@@ -244,8 +237,8 @@ Shipper is open-source software licensed under the MIT license.
 
 ### GitHub Actions Issues
 
-- [Workflow not triggering](./GITHUB_ACTIONS.md#troubleshooting)
-- [Permission errors](./GITHUB_ACTIONS.md#troubleshooting)
+- [Workflow not triggering](./GITHUB_ACTIONS.md#failure-modes)
+- [Permission errors](./GITHUB_ACTIONS.md#failure-modes)
 
 ## Best Practices
 

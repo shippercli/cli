@@ -71,10 +71,14 @@ public function process(array $data): string
 
 **Why**: Ensures type safety at the property level and documents expected types.
 
+**Exception**: Properties that override an untyped framework property, such as
+`$signature` and `$description` on a command, must stay untyped. PHP rejects a
+type there. Use an `@var` annotation.
+
 **Example**:
 ```php
-protected string $signature = 'deploy';
-protected string $description = 'Deploy the application';
+private readonly ProviderFactory $providers;
+private string $lastError = '';
 ```
 
 ### 6. Strict Comparisons
