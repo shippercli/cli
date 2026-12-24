@@ -5,8 +5,7 @@
 [![PHP](https://img.shields.io/badge/PHP-8.3%2B-777bb4)](https://www.php.net/)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-Declarative application deployments through a built-in provider and Composer
-provider plugins.
+Declarative application deployments through Composer provider plugins.
 
 Shipper reads `shipper.yml`, validates the selected project and profile, shows
 the planned operations, and delegates deployment work to the installed
@@ -16,15 +15,6 @@ provider package.
 
 Install globally with Composer:
 
-### Deployment Features
-- ✅ Declarative YAML configuration (`shipper.yml`)
-- ✅ Multiple projects and deployment profiles (production, staging, preview)
-- ✅ Composer-discovered provider plugins through `shippercli/contracts`
-- ✅ Plan/apply workflow for safe deployments
-- ✅ Configuration validation
-- ✅ GitHub Actions workflows for CI/CD
-- ✅ Database configuration and automatic provisioning
-- ✅ Database lifecycle management (create, link, destroy)
 ```bash
 composer global require shippercli/cli
 ```
@@ -189,7 +179,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Deploy with Shipper
-        uses: shippercli/actions/.github/actions/shipper@c2c276e12f831ba2c3377a063d579fede5cc5ecc
+        uses: shippercli/actions/.github/actions/shipper@92aa9fcfd445ca39548b99f07d4f096f6b07074f
         with:
           command: apply
           project: backend
@@ -216,24 +206,16 @@ cleanup, and reusable-action patterns.
 - [PR previews](docs/PR_PREVIEWS.md)
 - [GitHub Actions](docs/GITHUB_ACTIONS.md)
 - [Build and releases](docs/BUILD_SYSTEM.md)
+- [Strict standards](docs/STRICT_STANDARDS.md)
+- [Roadmap](ROADMAP.md)
 
-- **[Configuration Guide](./docs/CONFIGURATION.md)** - Complete shipper.yml configuration reference
-- **[Server Lifecycle](./docs/SERVER_LIFECYCLE.md)** - Existing servers, managed preview servers, and cleanup rules
-- **[PR Previews](./docs/PR_PREVIEWS.md)** - Set up preview environments for pull requests
-- **[Sites Management](./docs/SITES.md)** - Managing site lifecycle and deployment
-- **[Database Management](./docs/DATABASES.md)** - Database configuration and operations
-- **[GitHub Actions Setup](./docs/GITHUB_ACTIONS.md)** - Automated deployments with GitHub Actions
-- **[GitHub Action Usage](./docs/GITHUB_ACTIONS.md)** - Using Shipper as a reusable GitHub Action
-- **[Build System](./docs/BUILD_SYSTEM.md)** - Understanding the build and release process
-- **[Strict Standards](./docs/STRICT_STANDARDS.md)** - Code quality and type safety standards
-- **[Roadmap](./ROADMAP.md)** - Planned features and Ploi.io configurations not yet supported
 ## Development
 
 ```bash
 composer format
 composer format:check
 composer analyse
-XDEBUG_MODE=coverage composer test
+composer test
 composer build
 ```
 

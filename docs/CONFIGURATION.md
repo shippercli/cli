@@ -46,9 +46,10 @@ projects:
 
 ## Provider Configuration
 
-### Ploi Provider
+Install the package for each provider you use. The options under a provider name
+belong to that package. See the [provider list](../README.md#providers).
 
-Currently, Shipper supports Ploi as a deployment provider.
+### Ploi Provider
 
 ```yaml
 providers:
@@ -240,9 +241,13 @@ Database names and users support the following variables:
 - Any environment variable
 
 **Variable Handling:**
-- Undefined environment variables are treated as empty strings
-- Trailing underscores are automatically removed
-- Multiple consecutive underscores are collapsed to a single underscore
+- Shipper resolves environment variables. The provider resolves
+  `${PROJECT_NAME}` and `${PROFILE}`
+- A variable that is not set stays in the name as `${NAME}`. Ploi stops with an
+  error in that case; check the behavior of other providers
+- A variable set to an empty value is replaced with nothing. Underscores are kept
+- If a name uses `${GITHUB_PR_NUMBER}`, set that variable for every profile. An
+  empty value works outside pull requests
 
 **Examples:**
 
@@ -279,8 +284,10 @@ Shipper supports environment variable interpolation throughout the configuration
 - `${PLOI_API_KEY}`: Ploi API key (required)
 - `${GITHUB_HEAD_REF}`: PR branch name (for preview deployments)
 - `${GITHUB_PR_NUMBER}`: PR number (for preview deployments)
-- `${PROJECT_NAME}`: Project name (automatically available)
-- `${PROFILE}`: Profile name (automatically available)
+- `${PROJECT_NAME}` and `${PROFILE}`: available in database names and users only
+
+Names may contain uppercase letters, digits, and underscores. Other placeholders
+are left unchanged.
 
 **Setting Environment Variables:**
 

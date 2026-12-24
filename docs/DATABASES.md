@@ -90,14 +90,10 @@ Use variables to create dynamic database names for different environments.
 
 ### Variable Handling
 
-**Empty Variables:**
-- Undefined environment variables are treated as empty strings
-- Example: `myapp_${UNDEFINED}` becomes `myapp_`
-
-**Cleanup Rules:**
-- Trailing underscores are removed
-- Multiple consecutive underscores are collapsed to one
-- Example: `myapp__test___` becomes `myapp_test`
+- A variable that is not set stays in the name: `myapp_${UNDEFINED}`. Ploi stops
+  with an error in that case; check the behavior of other providers
+- A variable set to an empty value is replaced with nothing: `myapp_`
+- Underscores are kept as written
 
 ### Configuration Examples
 

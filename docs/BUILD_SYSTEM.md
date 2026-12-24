@@ -10,6 +10,10 @@ The Shipper CLI can be distributed and used in three ways:
 2. **Pre-built Binary**: Download from GitHub releases
 3. **GitHub Action**: Use in workflows via the reusable action
 
+The pre-built binary cannot load separately installed provider packages, so it
+reports `Unknown provider` for every project. To deploy, install the CLI with
+Composer or use the GitHub Action.
+
 ## Build System
 
 ### Box Configuration (`box.json`)
@@ -84,7 +88,7 @@ The `shippercli/actions/.github/actions/shipper` composite action:
 **Usage in other repositories**:
 
 ```yaml
-- uses: shippercli/actions/.github/actions/shipper@c2c276e12f831ba2c3377a063d579fede5cc5ecc
+- uses: shippercli/actions/.github/actions/shipper@92aa9fcfd445ca39548b99f07d4f096f6b07074f
   with:
     command: apply
     project: api
@@ -106,8 +110,8 @@ The `shippercli/actions/.github/actions/shipper` composite action:
 ### Action Security
 - No eval or shell injection vulnerabilities
 - User inputs handled with bash arrays
-- Binary verification before execution
-- Downloads from official GitHub releases only
+- The CLI and providers are installed with Composer in an isolated directory
+- Provider packages must be registered as Shipper plugins before a command runs
 
 ## File Structure
 
@@ -116,12 +120,8 @@ The `shippercli/actions/.github/actions/shipper` composite action:
 ├── box.json                                    # Box configuration
 ├── composer.json                               # Build script
 ├── .github/
-│   ├── workflows/
-│   │   └── build-release.yml                  # Build automation
-│   └── actions/
-│       └── shipper/
-│           ├── action.yml                     # Reusable action
-│           └── README.md                      # Action documentation
+│   └── workflows/
+│       └── build-release.yml                  # Build automation
 └── builds/                                    # Build output (gitignored)
     └── shipper                                # Compiled binary
 ```
@@ -180,22 +180,18 @@ php box.phar validate
 
 ### Action Failures
 
-**Problem**: Binary download fails
+**Problem**: The provider package is not recognized
 ```
-Error: Failed to download or make shipper executable
+Provider package is not a shipper-plugin: vendor/package
 ```
-
-**Solution**: 
-- Check the release exists at the specified version
-- Verify GitHub Actions has internet access
-- Check if the release has the binary attached
+**Solution**: Check the package name in the `providers` input.
 
 **Problem**: Command fails with wrong arguments
 ```
-Command "aplpy" is not defined
+Unsupported Shipper command: aplpy
 ```
-
-**Solution**: Check the command name is correct (validate, plan, apply)
+**Solution**: Use `validate`, `plan`, `apply`, `status`, `logs`, `rollback`, or
+`destroy`
 
 ## Development Workflow
 
@@ -209,15 +205,14 @@ Command "aplpy" is not defined
 
 ### Creating a Release
 
-1. Update version in `config/app.php` if needed
-2. Update CHANGELOG (if maintained)
-3. Create and push tag:
+1. Update CHANGELOG (if maintained)
+2. Create and push tag:
    ```bash
    git tag v1.x.x
    git push origin v1.x.x
    ```
-4. GitHub Actions builds and releases automatically
-5. Verify release appears with binary attached
+3. GitHub Actions builds and releases automatically. The version comes from the tag
+4. Verify release appears with the binary and its checksum attached
 
 ### Testing the Action
 
@@ -232,7 +227,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: shippercli/actions/.github/actions/shipper@c2c276e12f831ba2c3377a063d579fede5cc5ecc
+      - uses: shippercli/actions/.github/actions/shipper@92aa9fcfd445ca39548b99f07d4f096f6b07074f
         with:
           command: validate
           providers: |
@@ -243,12 +238,11 @@ jobs:
 
 Potential improvements to the build system:
 
-1. **Checksums**: Generate and publish SHA256 checksums for binaries
-2. **Code Signing**: Sign binaries for additional trust
-3. **Multi-platform**: Build for different PHP versions or architectures
-4. **Homebrew**: Create a Homebrew formula for easy installation
-5. **Docker**: Provide Docker images with the binary pre-installed
-6. **Versioning in Binary**: Embed git commit hash in --version output
+1. **Code Signing**: Sign binaries for additional trust
+2. **Multi-platform**: Build for different PHP versions or architectures
+3. **Homebrew**: Create a Homebrew formula for easy installation
+4. **Docker**: Provide Docker images with the binary pre-installed
+5. **Versioning in Binary**: Embed git commit hash in --version output
 
 ## References
 

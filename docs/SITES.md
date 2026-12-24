@@ -284,10 +284,9 @@ Remove a site and its resources:
 ./shipper destroy api --profile=preview --force
 ```
 
-**Warning:** This permanently deletes:
-- The site
-- All associated databases
-- All data (cannot be recovered)
+**Warning:** Destroying a site is permanent. Its databases are also deleted
+when the provider identifies them as owned by this deployment. Back up any data
+you need first.
 
 ## Multiple Projects
 

@@ -80,6 +80,9 @@ Plan output should clearly show whether Shipper will:
 
 ### 2. Create Preview Deployment Workflow
 
+These workflows install the cPanel provider. Replace the `providers` package and
+the secrets with those of the provider selected in `shipper.yml`.
+
 Create `.github/workflows/deploy-preview.yml`:
 
 ```yaml
@@ -110,7 +113,7 @@ jobs:
         uses: actions/checkout@v4
       
       - name: Deploy preview
-        uses: shippercli/actions/.github/actions/shipper@c2c276e12f831ba2c3377a063d579fede5cc5ecc
+        uses: shippercli/actions/.github/actions/shipper@92aa9fcfd445ca39548b99f07d4f096f6b07074f
         with:
           command: apply
           project: ${{ matrix.project }}
@@ -135,7 +138,7 @@ jobs:
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: `🚀 Preview deployed for **${{ matrix.project }}**!\n\n**URL:** https://${domain}\n**Branch:** \`${{ github.head_ref }}\`\n**Profile:** preview`
+              body: `🚀 Preview deployed for **${{ matrix.project }}**!\n\n**URL:** https://${domain}\n**Branch:** \`${context.payload.pull_request.head.ref}\`\n**Profile:** preview`
             })
 ```
 
@@ -165,7 +168,7 @@ jobs:
         uses: actions/checkout@v4
       
       - name: Destroy preview
-        uses: shippercli/actions/.github/actions/shipper@c2c276e12f831ba2c3377a063d579fede5cc5ecc
+        uses: shippercli/actions/.github/actions/shipper@92aa9fcfd445ca39548b99f07d4f096f6b07074f
         with:
           command: destroy
           project: ${{ matrix.project }}
@@ -217,7 +220,7 @@ jobs:
       - uses: actions/checkout@v4
       
       - name: Deploy Preview
-        uses: shippercli/actions/.github/actions/shipper@c2c276e12f831ba2c3377a063d579fede5cc5ecc
+        uses: shippercli/actions/.github/actions/shipper@92aa9fcfd445ca39548b99f07d4f096f6b07074f
         with:
           command: apply
           project: ${{ matrix.project }}
@@ -344,7 +347,7 @@ Customize the PR comment in the workflow:
         body: `## 🚀 Preview Deployment
 
           **URL:** https://${domain}
-          **Branch:** \`${{ github.head_ref }}\`
+          **Branch:** \`${context.payload.pull_request.head.ref}\`
           **Commit:** ${{ github.sha }}
 
           ### Test Credentials
@@ -366,26 +369,24 @@ on:
     types: [closed]
 ```
 
-### Weekly Cleanup
+### Cleaning up missed previews
 
-Create a scheduled cleanup for stale previews:
+If a cleanup run is missed, `cleanup-orphaned` finds preview sites whose pull
+request is closed:
 
-```yaml
-name: Weekly Cleanup
+```bash
+export GITHUB_TOKEN="your-token"
+export GITHUB_REPOSITORY="owner/repo"
 
-on:
-  schedule:
-    - cron: '0 0 * * 0'  # Every Sunday at midnight
-
-jobs:
-  cleanup:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      
-      # Add logic to find and cleanup old preview sites
-      # This requires custom scripting based on your needs
+./shipper cleanup-orphaned --dry-run
+./shipper cleanup-orphaned --force
 ```
+
+Leave `GITHUB_PR_NUMBER` unset for this command, because Shipper matches sites
+against the `${GITHUB_PR_NUMBER}` placeholder in the preview domain. The provider
+must support site cleanup; otherwise its projects are skipped. See
+[orphan preview cleanup](../README.md#orphan-preview-cleanup) for the matching
+rules.
 
 ## Troubleshooting
 
