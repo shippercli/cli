@@ -98,7 +98,7 @@ final class PlanCommand extends ShipperCommand
             }
 
             return self::SUCCESS;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->error("Plan failed: {$e->getMessage()}");
 
             return self::FAILURE;
