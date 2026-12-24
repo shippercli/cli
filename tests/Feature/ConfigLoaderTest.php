@@ -855,3 +855,37 @@ YAML);
         'size' => 'small',
     ]);
 });
+
+\test('config loader reports settings that loading ignores', function (): void {
+    $configFile = \tempnam(\sys_get_temp_dir(), 'shipper');
+    \assert(\is_string($configFile));
+    \file_put_contents($configFile, <<<'YAML'
+projects:
+  api:
+    provider: ploi
+    path: ./api
+    queues: worker
+    profiles:
+      production:
+        branch: main
+        domain: example.com
+YAML);
+
+    $errors = (new ConfigLoader($configFile))->structureErrors();
+    \unlink($configFile);
+
+    \expect($errors)->toHaveKey('api');
+    \expect(\json_encode($errors))->toContain('queues must map names to settings');
+});
+
+\test('config loader rejects a file that is not a mapping', function (string $content): void {
+    $configFile = \tempnam(\sys_get_temp_dir(), 'shipper');
+    \assert(\is_string($configFile));
+    \file_put_contents($configFile, $content);
+
+    try {
+        (new ConfigLoader($configFile))->load();
+    } finally {
+        \unlink($configFile);
+    }
+})->with(['empty file' => '', 'scalar' => 'just text'])->throws(RuntimeException::class, 'must contain a YAML mapping');
