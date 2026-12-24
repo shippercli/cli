@@ -6,6 +6,7 @@ namespace App\Flows;
 
 use App\Actions\LoadConfigurationAction;
 use App\Actions\ValidateProjectAction;
+use App\Config\ConfigLoader;
 use App\Deployment\ProviderFactory;
 
 final class ValidateConfigurationFlow
@@ -21,14 +22,12 @@ final class ValidateConfigurationFlow
         $validateAction = new ValidateProjectAction;
 
         $config = $loadAction->handle($configPath);
+        $allErrors = (new ConfigLoader($configPath))->structureErrors();
         $providerFactory = new ProviderFactory($config->providers());
-
-        $allErrors = [];
-        $hasErrors = false;
 
         foreach ($config->projects() as $project) {
             $projectName = $project->name();
-            $projectErrors = [];
+            $projectErrors = $allErrors[$projectName] ?? [];
 
             try {
                 $provider = $providerFactory->create($project->provider());
@@ -38,12 +37,10 @@ final class ValidateConfigurationFlow
                     $errors = $validateAction->handle($provider, $project, $profile);
 
                     if ($errors !== []) {
-                        $hasErrors = true;
-                        $projectErrors[$profileName] = $errors;
+                        $projectErrors[$profileName] = [...($projectErrors[$profileName] ?? []), ...$errors];
                     }
                 }
             } catch (\InvalidArgumentException $e) {
-                $hasErrors = true;
                 $projectErrors['_provider'] = [$e->getMessage()];
             }
 
@@ -53,7 +50,7 @@ final class ValidateConfigurationFlow
         }
 
         return [
-            'success' => ! $hasErrors,
+            'success' => $allErrors === [],
             'errors' => $allErrors,
         ];
     }
