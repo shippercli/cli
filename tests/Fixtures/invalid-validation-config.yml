@@ -7,6 +7,10 @@ providers:
 projects:
   unknown:
     provider: not-registered
+    path: .
+    profiles:
+      production:
+        branch: main
 
   api:
     provider: cpanel

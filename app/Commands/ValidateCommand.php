@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Commands;
 
+use App\Config\ConfigStructureInspector;
 use App\Flows\ValidateConfigurationFlow;
 
 final class ValidateCommand extends ShipperCommand
@@ -39,7 +40,7 @@ final class ValidateCommand extends ShipperCommand
                 $this->line("  Checking project: {$projectName}");
 
                 foreach ($projectErrors as $profileName => $errors) {
-                    if ($profileName === '_provider') {
+                    if (\in_array($profileName, ['_provider', ConfigStructureInspector::PROJECT_KEY], true)) {
                         foreach ($errors as $error) {
                             $this->error("    ✗ {$error}");
                         }

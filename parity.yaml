@@ -26,6 +26,7 @@ structure:
       Commands/StatusCommand.php: Feature/StatusCommandTest.php
       Commands/ValidateCommand.php: Feature/ValidateCommandTest.php
       Config/ConfigLoader.php: Feature/ConfigLoaderTest.php
+      Config/ConfigStructureInspector.php: Feature/ValidateCommandTest.php
       Deployment/ContractDeploymentProviderAdapter.php: Unit/Deployment/ContractDeploymentProviderAdapterTest.php
       Deployment/ProviderFactory.php: Unit/Deployment/ProviderFactoryTest.php
       Deployment/ProviderRegistry.php: Unit/Deployment/ProviderRegistryTest.php

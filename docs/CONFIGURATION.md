@@ -382,11 +382,16 @@ Always validate your configuration before deploying:
 ./shipper validate
 ```
 
-This will check:
+This checks:
 - Configuration file syntax
-- Required fields are present
-- Provider credentials are accessible
-- Variables can be resolved
+- At least one project is defined, and each project has at least one profile
+- Sections, options, and environment values have a shape Shipper can read.
+  For example, `cron` must map names to settings, `environment` must place its
+  values under `variables`, and `branch` must be a string (quote `"2.10"`)
+- The provider is installed, and its own checks pass for every profile
+
+Whether validation notices an environment variable that is not set depends on
+the provider. Shipper leaves an unresolved `${NAME}` in place.
 
 ## Best Practices
 

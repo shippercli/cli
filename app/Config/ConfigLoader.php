@@ -14,6 +14,22 @@ final class ConfigLoader
 
     public function load(): ShipperConfig
     {
+        return $this->parseConfig($this->read());
+    }
+
+    /**
+     * Report settings that load() skips or replaces with a default.
+     *
+     * @return array<string, array<string, array<int, string>>>
+     */
+    public function structureErrors(): array
+    {
+        return (new ConfigStructureInspector)->inspect($this->read());
+    }
+
+    /** @return array<string, mixed> */
+    private function read(): array
+    {
         if (! \file_exists($this->configPath)) {
             throw new \RuntimeException("Config file not found: {$this->configPath}");
         }
@@ -23,10 +39,13 @@ final class ConfigLoader
             throw new \RuntimeException("Failed to read config file: {$this->configPath}");
         }
 
-        /** @var array<string, mixed> $data */
         $data = Yaml::parse($content);
+        if (! \is_array($data)) {
+            throw new \RuntimeException("Config file must contain a YAML mapping: {$this->configPath}");
+        }
 
-        return $this->parseConfig($data);
+        /** @var array<string, mixed> $data */
+        return $data;
     }
 
     /**
