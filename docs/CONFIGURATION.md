@@ -29,6 +29,22 @@ Environment interpolation produces strings, so `${FLAG}` cannot supply these opt
 Provider-specific profile settings retain their YAML types and are validated by the
 provider. This loader check covers the project options listed above.
 
+## Environment values and PHP versions
+
+Values under `environment.variables` are passed to the provider as text. An
+unquoted `true` or `false` becomes the word `true` or `false`. Quote any other
+value whose exact spelling matters, because YAML reads `2.10` as the number
+`2.1`:
+
+```yaml
+environment:
+  variables:
+    APP_DEBUG: false
+    APP_VERSION: "2.10"
+```
+
+`php_version` accepts `"8.3"` or `8.3`.
+
 ## Configuration File Structure
 
 ```yaml
