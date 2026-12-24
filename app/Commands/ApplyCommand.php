@@ -126,7 +126,7 @@ final class ApplyCommand extends ShipperCommand
             }
 
             return self::FAILURE;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->error("Deployment failed: {$e->getMessage()}");
 
             return self::FAILURE;

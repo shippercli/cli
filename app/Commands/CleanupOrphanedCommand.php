@@ -108,7 +108,7 @@ final class CleanupOrphanedCommand extends ShipperCommand
             $this->info("Cleanup complete: {$deleted} deleted, {$failed} failed");
 
             return $failed > 0 ? self::FAILURE : self::SUCCESS;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->error("Cleanup failed: {$e->getMessage()}");
 
             return self::FAILURE;

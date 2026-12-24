@@ -61,7 +61,7 @@ final class ValidateCommand extends ShipperCommand
             $this->info('✓ Configuration is valid!');
 
             return self::SUCCESS;
-        } catch (\RuntimeException $e) {
+        } catch (\Throwable $e) {
             $this->error("Failed to load configuration: {$e->getMessage()}");
 
             return self::FAILURE;

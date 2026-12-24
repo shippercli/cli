@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Commands;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Output\OutputInterface;
 
 abstract class ShipperCommand extends Command
 {
     /**
-     * Redact HTTP URL user information at the display boundary only.
+     * Redact HTTP URL user information at the display boundary only, and print
+     * angle brackets literally instead of reading them as console markup.
      * Providers must still redact other secret forms in their own output.
      *
      * @param string $string
@@ -19,7 +21,7 @@ abstract class ShipperCommand extends Command
      */
     public function line($string, $style = null, $verbosity = null): void
     {
-        parent::line($this->redactUrlCredentials($string), $style, $verbosity);
+        parent::line(OutputFormatter::escape($this->redactUrlCredentials($string)), $style, $verbosity);
     }
 
     protected function redactUrlCredentials(string $text): string

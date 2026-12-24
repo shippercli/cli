@@ -105,7 +105,7 @@ final class DestroyCommand extends ShipperCommand
             }
 
             return self::FAILURE;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->error("Destroy failed: {$e->getMessage()}");
 
             return self::FAILURE;
