@@ -18,6 +18,15 @@ final class Kernel extends ConsoleKernel
     }
 
     /**
+     * Laravel Zero hands an unknown command to the configured default command.
+     * Shipper has none, so let the console report the unknown command instead.
+     */
+    protected function ensureDefaultCommand(mixed $input): void
+    {
+        $this->bootstrap();
+    }
+
+    /**
      * Register the commands for the application.
      */
     protected function commands(): void
