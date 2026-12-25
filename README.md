@@ -149,6 +149,11 @@ shipper rollback backend --profile=production --release=release-id
 shipper destroy backend --profile=preview --force
 ```
 
+`apply`, `destroy`, `rollback`, and `cleanup-orphaned` ask for confirmation.
+Without a terminal, such as in a CI job, nobody can answer: the command changes
+nothing and fails with exit code 1 unless `--force` is set. Declining a prompt
+in a terminal exits with 0.
+
 `status`, `logs`, and `rollback` are optional provider capabilities. Shipper
 returns a clear error when the selected provider does not implement one.
 

@@ -27,4 +27,25 @@ abstract class ShipperCommand extends Command
         return \preg_replace('~(https?://)[^/\s<>"?#]*@~i', '$1[redacted]@', $text)
             ?? '[Output withheld: URL credential redaction failed.]';
     }
+
+    protected function reportCancelled(string $message): void
+    {
+        if ($this->cancelledExitCode() === self::SUCCESS) {
+            $this->warn($message);
+
+            return;
+        }
+
+        $this->error($message.' Confirmation is not possible without a terminal. Review the plan and use --force to proceed.');
+    }
+
+    /**
+     * Declining a prompt is a normal outcome, but without a terminal nobody
+     * could answer, so the requested work was skipped.
+     */
+    protected function cancelledExitCode(): int
+    {
+        // Symfony also switches to non-interactive when the prompt reaches the end of the input.
+        return $this->input->isInteractive() ? self::SUCCESS : self::FAILURE;
+    }
 }
