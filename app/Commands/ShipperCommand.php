@@ -28,21 +28,24 @@ abstract class ShipperCommand extends Command
             ?? '[Output withheld: URL credential redaction failed.]';
     }
 
-    /**
-     * Finish after an unconfirmed prompt. Declining is a normal outcome, but
-     * without a terminal nobody could answer, so the requested work was skipped.
-     */
-    protected function cancelled(string $message): int
+    protected function reportCancelled(string $message): void
     {
-        // Symfony also switches to non-interactive when the prompt reaches the end of the input.
-        if ($this->input->isInteractive()) {
+        if ($this->cancelledExitCode() === self::SUCCESS) {
             $this->warn($message);
 
-            return self::SUCCESS;
+            return;
         }
 
         $this->error($message.' Confirmation is not possible without a terminal. Review the plan and use --force to proceed.');
+    }
 
-        return self::FAILURE;
+    /**
+     * Declining a prompt is a normal outcome, but without a terminal nobody
+     * could answer, so the requested work was skipped.
+     */
+    protected function cancelledExitCode(): int
+    {
+        // Symfony also switches to non-interactive when the prompt reaches the end of the input.
+        return $this->input->isInteractive() ? self::SUCCESS : self::FAILURE;
     }
 }

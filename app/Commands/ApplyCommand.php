@@ -79,7 +79,9 @@ final class ApplyCommand extends ShipperCommand
 
             // Get confirmation BEFORE executing
             if (! $force && ! $this->confirm('Do you want to continue?', false)) {
-                return $this->cancelled('Deployment cancelled.');
+                $this->reportCancelled('Deployment cancelled.');
+
+                return $this->cancelledExitCode();
             }
 
             $this->info('Executing deployment...');

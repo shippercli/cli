@@ -84,7 +84,9 @@ final class CleanupOrphanedCommand extends ShipperCommand
             }
 
             if (! $force && ! $this->confirm('Do you want to delete these sites?', false)) {
-                return $this->cancelled('Cleanup cancelled.');
+                $this->reportCancelled('Cleanup cancelled.');
+
+                return $this->cancelledExitCode();
             }
 
             // Actually delete the sites

@@ -79,7 +79,9 @@ final class DestroyCommand extends ShipperCommand
 
             // Get confirmation BEFORE destroying
             if (! $force && ! $this->confirm('Do you want to destroy this site?', false)) {
-                return $this->cancelled('Destroy cancelled.');
+                $this->reportCancelled('Destroy cancelled.');
+
+                return $this->cancelledExitCode();
             }
 
             $this->info('Destroying site...');

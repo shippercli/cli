@@ -42,7 +42,9 @@ final class RollbackCommand extends ShipperCommand
             $profileName = (string) $this->option('profile');
             if (! (bool) $this->option('force')
                 && ! $this->confirm($this->redactUrlCredentials("Roll back {$projectName} ({$profileName})?"), false)) {
-                return $this->cancelled('Rollback cancelled.');
+                $this->reportCancelled('Rollback cancelled.');
+
+                return $this->cancelledExitCode();
             }
 
             $release = \trim((string) $this->option('release'));
